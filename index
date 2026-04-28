@@ -1,0 +1,637 @@
+
+<style>
+:root{
+  --ib-bg:#0f1117;--ib-surface:#181c27;--ib-card:#1e2235;--ib-border:#2a2f45;
+  --ib-text:#e8eaf0;--ib-muted:#8a90a8;--ib-dim:#555c78;
+  --ib-green:#22c55e;--ib-red:#ef4444;--ib-blue:#3b82f6;
+  --ib-amber:#f59e0b;--ib-purple:#a78bfa;--ib-cyan:#06b6d4;
+  --ib-r:8px;--ib-r-lg:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ib-bg);color:var(--ib-text);font-family:'Inter',var(--font-sans),sans-serif;font-size:13px;line-height:1.5}
+
+/* LAYOUT */
+.app{padding:.75rem 0 2rem}
+.topbar{display:flex;align-items:center;gap:12px;padding:.75rem 1rem;background:var(--ib-surface);border-bottom:1px solid var(--ib-border);margin-bottom:1rem;border-radius:var(--ib-r-lg);flex-wrap:wrap}
+.ticker-badge{background:#c8102e;color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:.05em}
+.co-name{font-size:15px;font-weight:600;color:var(--ib-text)}
+.co-sub{font-size:11px;color:var(--ib-muted)}
+.price-block{margin-left:auto;text-align:right}
+.price-main{font-size:22px;font-weight:700;color:var(--ib-text);letter-spacing:-.5px}
+.price-change{font-size:12px;margin-top:1px}
+.price-change.down{color:var(--ib-red)}
+.pill{font-size:10px;padding:2px 7px;border-radius:99px;border:1px solid;font-weight:500}
+.pill.green{color:var(--ib-green);border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.08)}
+.pill.blue{color:var(--ib-blue);border-color:rgba(59,130,246,.3);background:rgba(59,130,246,.08)}
+.pill.dim{color:var(--ib-muted);border-color:var(--ib-border);background:transparent}
+.pills-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+/* TABS */
+.tabs{display:flex;gap:1px;background:var(--ib-surface);border:1px solid var(--ib-border);border-radius:var(--ib-r);padding:3px;margin-bottom:1rem;overflow-x:auto}
+.tab{padding:6px 14px;font-size:12px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--ib-muted);border-radius:6px;white-space:nowrap;transition:.15s}
+.tab.active{background:var(--ib-card);color:var(--ib-text)}
+.tab:hover:not(.active){color:var(--ib-text)}
+.panel{display:none}.panel.active{display:block}
+
+/* CARDS */
+.card{background:var(--ib-card);border:1px solid var(--ib-border);border-radius:var(--ib-r-lg);padding:1rem;margin-bottom:.75rem}
+.card-title{font-size:10px;font-weight:600;color:var(--ib-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:1px solid var(--ib-border)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem}
+
+/* METRIC TILES */
+.tile{background:var(--ib-surface);border:1px solid var(--ib-border);border-radius:var(--ib-r);padding:.75rem;text-align:left}
+.tile .t-lbl{font-size:10px;color:var(--ib-muted);margin-bottom:4px;font-weight:500}
+.tile .t-val{font-size:19px;font-weight:700;letter-spacing:-.5px}
+.tile .t-sub{font-size:10px;color:var(--ib-dim);margin-top:2px}
+.tile.green .t-val{color:var(--ib-green)}
+.tile.blue .t-val{color:var(--ib-blue)}
+.tile.purple .t-val{color:var(--ib-purple)}
+.tile.amber .t-val{color:var(--ib-amber)}
+.tile.red .t-val{color:var(--ib-red)}
+.tile.cyan .t-val{color:var(--ib-cyan)}
+
+/* FIELDS */
+.field{margin-bottom:.6rem}
+.field label{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ib-muted);margin-bottom:4px;font-weight:500}
+.field input{width:100%;padding:7px 10px;font-size:13px;font-weight:600;border:1px solid var(--ib-border);border-radius:var(--ib-r);background:var(--ib-surface);color:var(--ib-text)}
+.field input:focus{outline:none;border-color:var(--ib-blue)}
+.field input[readonly]{color:var(--ib-muted);cursor:not-allowed;opacity:.7}
+.field .ref{font-size:10px;color:var(--ib-blue);margin-top:2px;opacity:.8}
+.field .note{font-size:10px;color:var(--ib-dim);margin-top:2px}
+.field-locked{position:relative}
+.lock-icon{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--ib-dim);pointer-events:none}
+.section-label{font-size:10px;font-weight:700;color:var(--ib-blue);text-transform:uppercase;letter-spacing:.08em;margin:.75rem 0 .5rem;display:flex;align-items:center;gap:6px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--ib-border)}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{text-align:right;padding:5px 8px;font-size:9px;font-weight:600;color:var(--ib-muted);border-bottom:1px solid var(--ib-border);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+th:first-child{text-align:left}
+td{text-align:right;padding:5px 8px;border-bottom:1px solid rgba(42,47,69,.6);color:var(--ib-text)}
+td:first-child{text-align:left;color:var(--ib-muted);font-size:10px}
+tr:hover td{background:rgba(59,130,246,.04)}
+.tr-hi td{color:var(--ib-blue);font-weight:600}
+.tr-total td{background:rgba(59,130,246,.06);font-weight:700;border-top:1px solid var(--ib-border)}
+
+/* CHART */
+.chart-wrap{position:relative;width:100%}
+.chart-wrap.h200{height:200px}
+.chart-wrap.h240{height:240px}
+.chart-wrap.h280{height:280px}
+.chart-wrap.h180{height:180px}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:var(--ib-muted);margin-bottom:6px}
+.leg span{display:flex;align-items:center;gap:4px}
+.leg .dot{width:8px;height:8px;border-radius:2px}
+
+/* SENSITIVITY */
+.sens-grid{display:grid;gap:2px;font-size:10px}
+.sc{padding:5px 3px;border-radius:4px;text-align:center;font-weight:600;line-height:1.3}
+.sc .pct{font-size:9px;opacity:.85;display:block;margin-top:1px}
+
+/* ALERT BAR */
+.alert{border-radius:var(--ib-r);padding:.6rem .9rem;font-size:11px;margin-bottom:.75rem;border-left:3px solid;color:var(--ib-text)}
+.alert.success{border-color:var(--ib-green);background:rgba(34,197,94,.07)}
+.alert.info{border-color:var(--ib-blue);background:rgba(59,130,246,.07)}
+.alert.warn{border-color:var(--ib-amber);background:rgba(245,158,11,.07)}
+.alert.danger{border-color:var(--ib-red);background:rgba(239,68,68,.07)}
+
+/* BTN */
+.btn{padding:7px 16px;font-size:12px;font-weight:600;border-radius:var(--ib-r);cursor:pointer;border:1px solid var(--ib-border);background:var(--ib-surface);color:var(--ib-text)}
+.btn:hover{border-color:var(--ib-blue);color:var(--ib-blue)}
+.btn.pri{background:var(--ib-blue);color:#fff;border-color:var(--ib-blue)}
+.btn.pri:hover{background:#2563eb}
+.btn.sm{padding:4px 10px;font-size:11px}
+
+/* TOOLTIP */
+.tip{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:50%;background:var(--ib-border);color:var(--ib-muted);font-size:9px;cursor:help;position:relative}
+.tip:hover::after{content:attr(data-tip);position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#0d1117;border:1px solid var(--ib-border);color:var(--ib-text);font-size:10px;padding:6px 8px;border-radius:6px;width:210px;text-align:left;z-index:100;line-height:1.5;font-weight:400}
+</style>
+
+<div class="app">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div style="width:36px;height:36px;border-radius:8px;background:#c8102e;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;flex-shrink:0">IAM</div>
+  <div>
+    <div class="co-name">Itissalat Al-Maghrib — Maroc Telecom</div>
+    <div class="co-sub">BVC · IAM &nbsp;|&nbsp; Euronext Paris · IAM.PA &nbsp;|&nbsp; ISIN MA0000011488</div>
+  </div>
+  <div class="pills-row" style="margin-top:4px">
+    <span class="pill green">Données réelles 2020–2025</span>
+    <span class="pill blue">Télécommunications</span>
+    <span class="pill dim">Compartiment Principal A</span>
+  </div>
+  <div class="price-block">
+    <div class="price-main">95,50 <span style="font-size:13px;color:var(--ib-muted);font-weight:400">MAD</span></div>
+    <div class="price-change down">▼ 0,21% &nbsp;·&nbsp; BVC</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="sw('hist',this)">Historique</button>
+  <button class="tab" onclick="sw('hyp',this)">Hypothèses DCF</button>
+  <button class="tab" onclick="sw('val',this)">Valorisation</button>
+  <button class="tab" onclick="sw('sens',this)">Sensibilité</button>
+  <button class="tab" onclick="sw('scen',this)">Scénarios</button>
+</div>
+
+<!-- ═══════════ HISTORIQUE ═══════════ -->
+<div class="panel active" id="panel-hist">
+<div class="grid4" style="margin-bottom:.75rem">
+  <div class="tile blue"><div class="t-lbl">CA 2025</div><div class="t-val">36,7 Mds</div><div class="t-sub">MAD consolidé</div></div>
+  <div class="tile green"><div class="t-lbl">EBITDA 2025</div><div class="t-val">18,5 Mds</div><div class="t-sub">marge 50,4%</div></div>
+  <div class="tile purple"><div class="t-lbl">RN ajusté 2025</div><div class="t-val">5,65 Mds</div><div class="t-sub">PDG ajusté</div></div>
+  <div class="tile amber"><div class="t-lbl">Capitalisation</div><div class="t-val">~84 Mds</div><div class="t-sub">MAD · BVC</div></div>
+</div>
+
+<div class="card">
+  <div class="card-title">Compte de résultat consolidé (MMAD) — données officielles 2020–2025</div>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Indicateur</th><th>2020</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>Moy. 5A</th></tr>
+    <tr><td>CA Groupe</td><td>36 017</td><td>35 989</td><td>36 071</td><td>36 831</td><td>36 688</td><td>36 700</td><td>36 456</td></tr>
+    <tr><td>— Maroc</td><td>19 925</td><td>19 921</td><td>19 546</td><td>19 543</td><td>19 143</td><td>18 677</td><td>19 366</td></tr>
+    <tr><td>— Filiales Afrique</td><td>16 092</td><td>16 068</td><td>16 525</td><td>17 288</td><td>17 545</td><td>18 023</td><td>17 090</td></tr>
+    <tr class="tr-hi"><td>EBITDA ajusté</td><td>18 800</td><td>18 589</td><td>18 618</td><td>19 369</td><td>19 197</td><td>18 500</td><td>18 855</td></tr>
+    <tr><td>Marge EBITDA</td><td>52,2%</td><td>51,9%</td><td>51,6%</td><td>52,6%</td><td>52,3%</td><td>50,4%</td><td>51,8%</td></tr>
+    <tr><td>EBITA ajusté</td><td>11 572</td><td>11 506</td><td>12 030</td><td>12 132</td><td>12 182</td><td>11 776</td><td>11 925</td></tr>
+    <tr><td>Marge EBITA</td><td>32,1%</td><td>32,0%</td><td>33,4%</td><td>32,9%</td><td>33,2%</td><td>32,1%</td><td>32,7%</td></tr>
+    <tr class="tr-hi"><td>RN ajusté PDG</td><td>5 765</td><td>5 936</td><td>5 753</td><td>6 132</td><td>6 132</td><td>5 650</td><td>5 914</td></tr>
+    <tr><td>CAPEX (hors lic.)</td><td>5 400</td><td>5 490</td><td>7 646</td><td>7 841</td><td>7 631</td><td>9 395</td><td>7 281</td></tr>
+    <tr><td>CAPEX / CA</td><td>15,0%</td><td>15,3%</td><td>21,2%</td><td>21,3%</td><td>20,8%</td><td>25,6%</td><td>19,8%</td></tr>
+    <tr><td>CFFO ajusté</td><td>10 173</td><td>7 179</td><td>7 798</td><td>10 085</td><td>10 941</td><td>8 022</td><td>8 805</td></tr>
+    <tr><td>Dette nette</td><td>18 000</td><td>14 500</td><td>14 500</td><td>16 400</td><td>22 400</td><td>17 986</td><td>17 157</td></tr>
+    <tr><td>DPA (MAD)</td><td>5,00</td><td>4,78</td><td>2,19</td><td>4,20</td><td>1,43</td><td>4,00</td><td>3,52</td></tr>
+  </table>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">CA · EBITDA · RN (MMAD)</div>
+    <div class="leg"><span><span class="dot" style="background:var(--ib-blue)"></span>CA</span><span><span class="dot" style="background:var(--ib-green)"></span>EBITDA</span><span><span class="dot" style="background:var(--ib-amber)"></span>RN ajusté</span></div>
+    <div class="chart-wrap h240"><canvas id="ch-hist" role="img" aria-label="CA EBITDA RN IAM 2020-2025">Évolution CA EBITDA RN Maroc Telecom.</canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Marges opérationnelles (%)</div>
+    <div class="leg"><span><span class="dot" style="background:var(--ib-purple)"></span>Marge EBITDA</span><span><span class="dot" style="background:var(--ib-cyan)"></span>Marge EBITA</span></div>
+    <div class="chart-wrap h240"><canvas id="ch-margins" role="img" aria-label="Marges IAM 2020-2025">Marges EBITDA et EBITA.</canvas></div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">Répartition CA 2025 — Maroc vs Afrique</div>
+    <div class="chart-wrap h180"><canvas id="ch-geo" role="img" aria-label="Géographie du CA IAM 2025">CA Maroc 51% Afrique 49%.</canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Fiche boursière — données figées BVC</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.5rem">
+      <div class="tile blue"><div class="t-lbl">Cours BVC</div><div class="t-val" style="font-size:16px">95,50 MAD</div><div class="t-sub">Source : BVC</div></div>
+      <div class="tile"><div class="t-lbl">Nb d'actions</div><div class="t-val" style="font-size:14px">879,1 M</div><div class="t-sub">879 095 340 exactes</div></div>
+      <div class="tile green"><div class="t-lbl">Capitalisation</div><div class="t-val" style="font-size:16px">83,95 Mds</div><div class="t-sub">MAD</div></div>
+      <div class="tile amber"><div class="t-lbl">Rdt dividende</div><div class="t-val" style="font-size:16px">4,19%</div><div class="t-sub">DPA 4,00 MAD (2025)</div></div>
+    </div>
+    <div style="font-size:10px;color:var(--ib-muted);line-height:1.7;border-top:1px solid var(--ib-border);padding-top:.5rem">
+      <span style="color:var(--ib-dim)">Actionnariat :</span> SPT/Etisalat 53% · Royaume du Maroc 22% · Flottant 25%<br>
+      <span style="color:var(--ib-dim)">52 semaines :</span> 82,0 – 100,0 MAD &nbsp;·&nbsp; <span style="color:var(--ib-dim)">Bêta :</span> 0,87
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════ HYPOTHÈSES ═══════════ -->
+<div class="panel" id="panel-hyp">
+<div class="alert info">Les champs <strong>grisés</strong> sont figés sur les données officielles (cours BVC et nombre d'actions exact). Seules les hypothèses financières sont modifiables.</div>
+<div class="grid2">
+<div>
+  <div class="card">
+    <div class="card-title">Données de marché figées</div>
+    <div class="field field-locked">
+      <label>Cours actuel BVC (MAD) <span class="tip" data-tip="Cours de clôture officiel BVC. Figé — utilisé pour calculer la prime/décote DCF.">?</span></label>
+      <input type="number" id="cours" value="95.50" readonly>
+      <div class="lock-icon">🔒</div>
+      <div class="ref">Source : Bourse de Casablanca · dernière clôture</div>
+    </div>
+    <div class="field field-locked">
+      <label>Nombre d'actions (exact) <span class="tip" data-tip="Nombre exact d'actions en circulation au capital d'IAM. Source : IAM communiqué officiel. Figé.">?</span></label>
+      <input type="text" id="shares_display" value="879 095 340 actions" readonly>
+      <div class="lock-icon">🔒</div>
+      <div class="ref">Source : IAM · capital 5 274 572 040 MAD / VN 6 MAD</div>
+    </div>
+    <div class="card-title" style="margin-top:.75rem">Données de base — Année 0 (2025 réel)</div>
+    <div class="field">
+      <label>CA initial (MMAD) <span class="tip" data-tip="CA consolidé 2025 réel de Maroc Telecom. Point de départ de la projection.">?</span></label>
+      <input type="number" id="ca" value="36700" step="100" oninput="compute()">
+      <div class="ref">Réel 2025 : 36 700 MMAD</div>
+    </div>
+    <div class="field">
+      <label>Dette nette (MMAD) <span class="tip" data-tip="Dettes financières nettes de la trésorerie. Déduite de l'EV pour obtenir l'Equity Value.">?</span></label>
+      <input type="number" id="debt" value="17986" step="100" oninput="compute()">
+      <div class="ref">Réel déc. 2025 : 17 986 MMAD (0,9x EBITDA)</div>
+    </div>
+    <div class="field">
+      <label>Intérêts minoritaires &amp; ajust. (MMAD) <span class="tip" data-tip="Valeur des minoritaires dans les filiales africaines. Négatif = soustrait de l'Equity Value.">?</span></label>
+      <input type="number" id="adj" value="-2500" step="100" oninput="compute()">
+      <div class="ref">Estimation filiales Africa : ~-2 500 MMAD</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Hypothèses de croissance</div>
+    <div class="field">
+      <label>Croissance CA — phase 1, an 1–5 (%) <span class="tip" data-tip="TCAM réel IAM 2021–2025 : +0,5%. Filiales +6%/an. Scénario base : légère reprise portée par l'Afrique.">?</span></label>
+      <input type="number" id="g1" value="2" step="0.25" oninput="compute()">
+      <div class="note">TCAM réel 2021–2025 : +0,5% | Guidance 2026 : légère hausse</div>
+    </div>
+    <div class="field">
+      <label>Croissance CA — phase 2, an 6–10 (%) <span class="tip" data-tip="Convergence vers la maturité. Accélération portée par les filiales africaines (~6%/an).">?</span></label>
+      <input type="number" id="g2" value="3.5" step="0.25" oninput="compute()">
+      <div class="note">Filiales Africa TCAM : ~+6% | Maroc : stable</div>
+    </div>
+    <div class="field">
+      <label>Taux de croissance terminal g (%) <span class="tip" data-tip="Croissance perpétuelle post-projection. Doit être strictement < WACC. Recommandé : 2–3,5% pour le marché marocain.">?</span></label>
+      <input type="number" id="gterm" value="2.5" step="0.25" oninput="compute()">
+      <div class="note">PIB nominal Maroc ~5% | Conservateur : 2–3,5%</div>
+    </div>
+    <div class="field">
+      <label>Durée de projection (années)</label>
+      <input type="number" id="years" value="10" step="1" min="5" max="15" oninput="compute()">
+    </div>
+  </div>
+</div>
+
+<div>
+  <div class="card">
+    <div class="card-title">Hypothèses de rentabilité</div>
+    <div class="field">
+      <label>Marge EBITDA (%) <span class="tip" data-tip="EBITDA / CA. IAM maintient 51–53% depuis 2020, parmi les meilleures marges Telecom du continent.">?</span></label>
+      <input type="number" id="ebitda_m" value="51" step="0.5" oninput="compute()">
+      <div class="note">Réel 2025 : 50,4% | Moy. 5A : 51,8%</div>
+    </div>
+    <div class="field">
+      <label>D&amp;A — Amortissements (% du CA) <span class="tip" data-tip="Dotations aux amortissements. Différence EBITDA–EBITA chez IAM : ~19%. Élevé = Telecom intensif en actifs.">?</span></label>
+      <input type="number" id="da" value="19" step="0.5" oninput="compute()">
+      <div class="note">Implicite 2025 : marge EBITDA 50,4% – marge EBITA 32,1% = 18,3%</div>
+    </div>
+    <div class="field">
+      <label>Taux d'imposition IS (%) <span class="tip" data-tip="IS Maroc grandes entreprises : 31%. Peut être réduit par des crédits d'impôt sur investissements.">?</span></label>
+      <input type="number" id="tax" value="31" step="1" oninput="compute()">
+      <div class="note">IS Maroc grandes entreprises : 31%</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Hypothèses d'investissement</div>
+    <div class="field">
+      <label>CAPEX — investissements (% du CA) <span class="tip" data-tip="IAM investit massivement : 25,6% en 2025 pour la 5G. Normalisation attendue vers 20% à maturité post-5G.">?</span></label>
+      <input type="number" id="capex" value="22" step="0.5" oninput="compute()">
+      <div class="note">2025 : 25,6% (5G) | 2022–2024 moy : 21% | Cible LT : ~20%</div>
+    </div>
+    <div class="field">
+      <label>Variation BFR (% du CA) <span class="tip" data-tip="Besoin en fonds de roulement. Structurellement négatif dans le Telecom : clients paient avant la prestation.">?</span></label>
+      <input type="number" id="bfr" value="-1" step="0.25" oninput="compute()">
+      <div class="note">BFR négatif : ~-0,5 à -1% du CA (favorable trésorerie)</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Paramètres d'actualisation</div>
+    <div class="field">
+      <label>WACC — coût moyen pondéré du capital (%) <span class="tip" data-tip="Rf Maroc ~3,5% + Bêta 0,87 × prime marché 8% + prime pays ~3% ≈ 10%. Fourchette analysts : 9,5–11%.">?</span></label>
+      <input type="number" id="wacc" value="10" step="0.25" oninput="compute()">
+      <div class="note">Estimation analysts : 9,5–11% | WACC implicite cours actuel : ~10%</div>
+    </div>
+    <div id="wacc-warning" style="display:none" class="alert warn" style="margin-top:4px;font-size:10px">g ≥ WACC : valeur terminale infinie. Réduisez g.</div>
+  </div>
+
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:.5rem">
+    <button class="btn sm" onclick="resetIAM()">↺ Réinitialiser</button>
+    <button class="btn pri" onclick="sw('val',document.querySelectorAll('.tab')[2])">Calculer →</button>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- ═══════════ VALORISATION ═══════════ -->
+<div class="panel" id="panel-val">
+<div class="grid4" style="margin-bottom:.75rem" id="kpi-row"></div>
+<div id="signal-bar" style="margin-bottom:.75rem"></div>
+
+<div class="card">
+  <div class="card-title">Projection Free Cash Flow (MMAD)</div>
+  <div class="tbl-wrap"><table id="fcf-tbl"></table></div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">FCF actualisés par année (MMAD)</div>
+    <div class="leg"><span><span class="dot" style="background:var(--ib-blue)"></span>FCF actualisé</span><span><span class="dot" style="background:var(--ib-green)"></span>Valeur terminale</span></div>
+    <div class="chart-wrap h240"><canvas id="ch-fcf" role="img" aria-label="FCF actualisés IAM par année">FCF actualisés.</canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Décomposition EV</div>
+    <div id="pie2-leg" class="leg"></div>
+    <div class="chart-wrap h240"><canvas id="ch-pie2" role="img" aria-label="Valeur explicite vs terminale">Valeur terminale vs flux explicites.</canvas></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Pont de valeur — EV vers Equity Value (MMAD)</div>
+  <div class="chart-wrap h280"><canvas id="ch-bridge" role="img" aria-label="Waterfall EV vers Equity Value">Waterfall.</canvas></div>
+</div>
+
+<div class="card">
+  <div class="card-title">Réconciliation par multiples de marché</div>
+  <div class="tbl-wrap"><table id="mult-tbl">
+    <tr><th style="text-align:left">Multiple</th><th>IAM (DCF base)</th><th>Secteur Telecom Afrique</th><th>Lecture</th></tr>
+    <tr><td>EV / EBITDA</td><td id="m1">—</td><td>5–8x</td><td id="m1r">—</td></tr>
+    <tr><td>EV / CA</td><td id="m2">—</td><td>1,5–3x</td><td id="m2r">—</td></tr>
+    <tr><td>PER ajusté</td><td id="m3">—</td><td>12–18x</td><td id="m3r">—</td></tr>
+    <tr><td>Rendement dividende</td><td>4,19%</td><td>3–6%</td><td>Attrayant</td></tr>
+  </table></div>
+</div>
+</div>
+
+<!-- ═══════════ SENSIBILITÉ ═══════════ -->
+<div class="panel" id="panel-sens">
+<div class="card">
+  <div class="card-title">Matrice 1 — Valeur / action (MAD) : WACC × g terminal &nbsp;·&nbsp; <span style="color:var(--ib-dim);font-size:9px">Case encadrée = hypothèses de base | % = prime/décote vs 95,50 MAD</span></div>
+  <div id="s1"></div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">Matrice 2 — Valeur / action (MAD) : Marge EBITDA × Croissance CA</div>
+    <div id="s2"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Matrice 3 — Valeur / action (MAD) : CAPEX × WACC</div>
+    <div id="s3"></div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════ SCÉNARIOS ═══════════ -->
+<div class="panel" id="panel-scen">
+<div class="alert info">Trois scénarios calibrés sur les fondamentaux réels d'IAM. Cours de référence figé à <strong>95,50 MAD</strong> (879 095 340 actions).</div>
+<div class="grid3" id="scen-tiles" style="margin-bottom:.75rem"></div>
+<div class="card">
+  <div class="card-title">Valeur par action (MAD) — comparaison scénarios vs cours</div>
+  <div class="leg"><span><span class="dot" style="background:var(--ib-green)"></span>Optimiste</span><span><span class="dot" style="background:var(--ib-blue)"></span>Base</span><span><span class="dot" style="background:var(--ib-amber)"></span>Pessimiste</span><span><span class="dot" style="background:var(--ib-dim)"></span>Cours 95,50 MAD</span></div>
+  <div class="chart-wrap h280"><canvas id="ch-scen" role="img" aria-label="Valorisation IAM par scénario">Valorisation par scénario.</canvas></div>
+</div>
+<div class="card">
+  <div class="card-title">Tableau comparatif des scénarios</div>
+  <div class="tbl-wrap"><table id="scen-tbl"></table></div>
+</div>
+</div>
+
+</div><!-- /app -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ─── CONSTANTES IAM FIGÉES ────────────────────────────────────
+const SHARES = 879.095340;   // millions — exact (879 095 340 / 1 000 000)
+const COURS  = 95.50;        // MAD — cours BVC figé
+
+const DEFAUT = {ca:36700,g1:2,g2:3.5,gterm:2.5,years:10,ebitda_m:51,da:19,tax:31,capex:22,bfr:-1,wacc:10,debt:17986,adj:-2500};
+let CH = {};
+
+Chart.defaults.color = '#8a90a8';
+Chart.defaults.borderColor = '#2a2f45';
+Chart.defaults.font.family = 'Inter, sans-serif';
+Chart.defaults.font.size = 10;
+
+function sw(id,el){
+  document.querySelectorAll('.panel').forEach(p=>p.className='panel');
+  document.querySelectorAll('.tab').forEach(t=>t.className='tab');
+  document.getElementById('panel-'+id).className='panel active';
+  el.className='tab active';
+  compute();
+}
+
+function gi(id){return +document.getElementById(id).value||0;}
+
+// Formatage propre
+function fmtM(n){return Math.round(n).toLocaleString('fr-MA');}
+function fmtMds(n){return (n/1000).toFixed(1)+' Mds MAD';}
+function fmtPS(n){return n.toFixed(2)+' MAD';}               // Valeur / action = 2 décimales, PAS de milliers
+function fmtPct(n){return (n>=0?'+':'')+n.toFixed(1)+'%';}
+
+function resetIAM(){Object.keys(DEFAUT).forEach(k=>{const e=document.getElementById(k);if(e)e.value=DEFAUT[k];});compute();}
+
+function getP(){
+  return {
+    ca:gi('ca'), shares:SHARES, cours:COURS,  // ← figés
+    g1:gi('g1')/100, g2:gi('g2')/100, gterm:gi('gterm')/100,
+    years:Math.max(5,Math.min(15,gi('years'))),
+    ebitda_m:gi('ebitda_m')/100, da:gi('da')/100, tax:gi('tax')/100,
+    capex:gi('capex')/100, bfr:gi('bfr')/100,
+    wacc:gi('wacc')/100, debt:gi('debt'), adj:gi('adj')
+  };
+}
+
+function calcDCF(p){
+  if(p.gterm>=p.wacc) return null;
+  const rows=[];let ca=p.ca,pvSum=0;
+  for(let y=1;y<=p.years;y++){
+    const g=y<=5?p.g1:p.g2;
+    ca=ca*(1+g);
+    const ebitda=ca*p.ebitda_m;
+    const ebit=ebitda-ca*p.da;
+    const nopat=ebit*(1-p.tax);
+    const daAmt=ca*p.da;
+    const capex=ca*p.capex;
+    const dbfr=ca*p.bfr;
+    const fcf=nopat+daAmt-capex-dbfr;
+    const pv=fcf/Math.pow(1+p.wacc,y);
+    pvSum+=pv;
+    rows.push({y,ca,ebitda,ebit,nopat,fcf,pv});
+  }
+  const lastFCF=rows[rows.length-1].fcf;
+  const tv=lastFCF*(1+p.gterm)/(p.wacc-p.gterm);
+  const pvTV=tv/Math.pow(1+p.wacc,p.years);
+  const ev=pvSum+pvTV;
+  const eq=ev-p.debt+p.adj;
+  // ✅ Valeur / action = Equity (MMAD) ÷ actions (millions) → MAD
+  const ps=eq/p.shares;
+  return {rows,pvSum,pvTV,ev,eq,ps,tvPct:Math.round(pvTV/ev*100),updown:(ps/p.cours-1)*100};
+}
+
+function mk(id,cfg,key){if(CH[key])CH[key].destroy();try{CH[key]=new Chart(document.getElementById(id),cfg);}catch(e){}}
+
+// ─── HISTORIQUE ───────────────────────────────────────────────
+function renderHist(){
+  const YR=['2020','2021','2022','2023','2024','2025'];
+  mk('ch-hist',{type:'bar',data:{labels:YR,datasets:[
+    {label:'CA',data:[36017,35989,36071,36831,36688,36700],backgroundColor:'rgba(59,130,246,.7)',borderRadius:3},
+    {label:'EBITDA',data:[18800,18589,18618,19369,19197,18500],backgroundColor:'rgba(34,197,94,.7)',borderRadius:3},
+    {label:'RN ajusté',data:[5765,5936,5753,6132,6132,5650],backgroundColor:'rgba(245,158,11,.7)',borderRadius:3}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v>=1000?(v/1000).toFixed(0)+'k':''+v},grid:{color:'#2a2f45'}},x:{grid:{display:false}}}}},'hist');
+  mk('ch-margins',{type:'line',data:{labels:YR,datasets:[
+    {label:'EBITDA%',data:[52.2,51.9,51.6,52.6,52.3,50.4],borderColor:'#a78bfa',backgroundColor:'rgba(167,139,250,.1)',fill:true,tension:.35,pointRadius:4,pointBackgroundColor:'#a78bfa'},
+    {label:'EBITA%',data:[32.1,32.0,33.4,32.9,33.2,32.1],borderColor:'#06b6d4',backgroundColor:'rgba(6,182,212,.07)',fill:true,tension:.35,pointRadius:4,pointBackgroundColor:'#06b6d4'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:20,max:60,ticks:{callback:v=>v+'%'},grid:{color:'#2a2f45'}},x:{grid:{display:false}}}}},'margins');
+  mk('ch-geo',{type:'doughnut',data:{labels:['Maroc 51%','Filiales Afrique 49%'],datasets:[{data:[51,49],backgroundColor:['#3b82f6','#22c55e'],borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{color:'#8a90a8',boxWidth:10,padding:12}}}}},'geo');
+}
+
+// ─── VALORISATION ────────────────────────────────────────────
+function renderVal(res,p){
+  // KPIs
+  const ud=res.updown;
+  document.getElementById('kpi-row').innerHTML=`
+    <div class="tile green"><div class="t-lbl">Valeur d'entreprise (EV)</div><div class="t-val">${fmtMds(res.ev)}</div><div class="t-sub">${fmtM(res.ev)} MMAD</div></div>
+    <div class="tile blue"><div class="t-lbl">Equity Value</div><div class="t-val">${fmtMds(res.eq)}</div><div class="t-sub">${fmtM(res.eq)} MMAD</div></div>
+    <div class="tile purple"><div class="t-lbl">Valeur / action DCF</div><div class="t-val">${fmtPS(res.ps)}</div><div class="t-sub">${fmtM(res.eq)} MMAD ÷ ${SHARES.toFixed(1)} M</div></div>
+    <div class="tile ${ud>0?'green':'red'}"><div class="t-lbl">Prime / Décote vs cours</div><div class="t-val">${fmtPct(ud)}</div><div class="t-sub">vs ${COURS} MAD (BVC figé)</div></div>`;
+
+  const lvl=ud>15?'success':ud>0?'info':ud>-15?'warn':'danger';
+  const msg=ud>15?'Potentiel de hausse significatif — titre sous-évalué selon ce modèle':ud>0?'Légèrement sous-évalué par le marché':ud>-15?'Valorisation tendue — légère surévaluation':'Potentiellement surévalué — hypothèses à challenger';
+  document.getElementById('signal-bar').innerHTML=`<div class="alert ${lvl}">
+    <strong>Signal DCF :</strong> ${msg}. &nbsp;
+    DCF : <strong>${fmtPS(res.ps)}</strong> · Cours : <strong>${COURS} MAD</strong> · 
+    EV/EBITDA : <strong>${(res.ev/(p.ca*p.ebitda_m)).toFixed(1)}x</strong> · 
+    TV : <strong>${res.tvPct}%</strong> de l'EV
+  </div>`;
+
+  // Table FCF
+  let h='<tr><th>Année</th><th>CA</th><th>EBITDA</th><th>EBIT</th><th>NOPAT</th><th>FCF</th><th>FCF act.</th></tr>';
+  res.rows.forEach(r=>{h+=`<tr><td>An ${r.y}</td><td>${fmtM(r.ca)}</td><td>${fmtM(r.ebitda)}</td><td>${fmtM(r.ebit)}</td><td>${fmtM(r.nopat)}</td><td>${fmtM(r.fcf)}</td><td>${fmtM(r.pv)}</td></tr>`;});
+  document.getElementById('fcf-tbl').innerHTML=h;
+
+  // Charts
+  const lbls=res.rows.map(r=>'An '+r.y);
+  mk('ch-fcf',{type:'bar',data:{labels:lbls,datasets:[
+    {label:'FCF',data:res.rows.map(r=>Math.round(r.pv)),backgroundColor:'rgba(59,130,246,.75)',borderRadius:3},
+    {label:'TV',data:res.rows.map((_,i)=>i===res.rows.length-1?Math.round(res.pvTV):0),backgroundColor:'rgba(34,197,94,.75)',borderRadius:3}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,ticks:{callback:v=>fmtM(v)},grid:{color:'#2a2f45'}}}}},'fcf');
+
+  document.getElementById('pie2-leg').innerHTML=`<span><span class="dot" style="background:var(--ib-blue)"></span>Flux explicites ${fmtM(res.pvSum)} MMAD (${100-res.tvPct}%)</span><span><span class="dot" style="background:var(--ib-green)"></span>Valeur terminale ${fmtM(res.pvTV)} MMAD (${res.tvPct}%)</span>`;
+  mk('ch-pie2',{type:'doughnut',data:{labels:['Flux explicites','Valeur terminale'],datasets:[{data:[Math.round(res.pvSum),Math.round(res.pvTV)],backgroundColor:['#3b82f6','#22c55e'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}},'pie2');
+
+  mk('ch-bridge',{type:'bar',data:{labels:['EV DCF','− Dette nette','+ Adj. minori.','= Equity Value'],
+    datasets:[{data:[Math.round(res.ev),Math.round(-p.debt),Math.round(p.adj),Math.round(res.eq)],
+      backgroundColor:['#3b82f6','#ef4444','#f59e0b','#22c55e'],borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{ticks:{callback:v=>fmtM(v)},grid:{color:'#2a2f45'}},x:{grid:{display:false}}}}},'bridge');
+
+  // Multiples
+  const evEb=(res.ev/(p.ca*p.ebitda_m)).toFixed(1);
+  const evCA=(res.ev/p.ca).toFixed(2);
+  const rnPS=5650/SHARES;
+  const per=(res.ps/rnPS).toFixed(1);
+  document.getElementById('m1').textContent=evEb+'x';
+  document.getElementById('m1r').textContent=+evEb<5?'Sous le plancher sectoriel':+evEb<=8?'Dans la fourchette':'Au-dessus';
+  document.getElementById('m2').textContent=evCA+'x';
+  document.getElementById('m2r').textContent=+evCA<1.5?'Décoté':+evCA<=3?'Dans la fourchette':'Exigeant';
+  document.getElementById('m3').textContent=per+'x';
+  document.getElementById('m3r').textContent=+per<12?'Attrayant':+per<=18?'Dans la norme':'Élevé';
+}
+
+// ─── SENSIBILITÉ ──────────────────────────────────────────────
+function buildMatrix(cid,rowKey,rowVals,colKey,colVals,p){
+  const allV=[];
+  rowVals.forEach(rv=>colVals.forEach(cv=>{
+    const pp={...p};pp[rowKey]=rv/100;pp[colKey]=cv/100;
+    const r=calcDCF(pp);if(r)allV.push(r.ps);
+  }));
+  if(!allV.length){document.getElementById(cid).innerHTML='<p style="color:var(--ib-muted);font-size:11px">Paramètres invalides</p>';return;}
+  const mn=Math.min(...allV),mx=Math.max(...allV);
+  const bR=+(gi(rowKey)*1).toFixed(2), bC=+(gi(colKey)*1).toFixed(2);
+
+  let html=`<div class="sens-grid" style="grid-template-columns:auto ${colVals.map(()=>'1fr').join(' ')};gap:2px">`;
+  html+=`<div style="padding:3px;font-size:9px;color:var(--ib-dim)">${rowKey}↓ / ${colKey}→</div>`;
+  colVals.forEach(c=>{html+=`<div style="padding:3px;font-size:9px;font-weight:600;color:var(--ib-muted);text-align:center">${c}%</div>`;});
+  rowVals.forEach(rv=>{
+    html+=`<div style="padding:3px 5px;font-size:9px;font-weight:600;color:var(--ib-muted)">${rv}%</div>`;
+    colVals.forEach(cv=>{
+      const pp={...p};pp[rowKey]=rv/100;pp[colKey]=cv/100;
+      const r=calcDCF(pp);
+      if(!r){html+=`<div class="sc" style="background:#1e2235;color:var(--ib-dim)">—</div>`;return;}
+      const v=r.ps,t=(v-mn)/(mx-mn||1);
+      const isC=Math.abs(rv-bR)<.26&&Math.abs(cv-bC)<.26;
+      const bg=t>.66?'rgba(34,197,94,.18)':t>.33?'rgba(245,158,11,.18)':'rgba(239,68,68,.18)';
+      const fg=t>.66?'#22c55e':t>.33?'#f59e0b':'#ef4444';
+      const ud=((v/COURS-1)*100).toFixed(1);
+      html+=`<div class="sc" style="background:${bg};color:${fg};${isC?'outline:1.5px solid #3b82f6;outline-offset:-1px':''}">
+        ${v.toFixed(2)}<span class="pct">${+ud>=0?'+':''}${ud}%</span></div>`;
+    });
+  });
+  html+='</div>';
+  document.getElementById(cid).innerHTML=html;
+}
+
+function renderSens(p){
+  const w0=+gi('wacc').toFixed(2), g0=+gi('gterm').toFixed(2);
+  const e0=+gi('ebitda_m'), c0=+gi('capex'), gg0=+gi('g1');
+  buildMatrix('s1','wacc',[w0-1.5,w0-.75,w0,w0+.75,w0+1.5],'gterm',[g0-1,g0-.5,g0,g0+.5,g0+1],p);
+  buildMatrix('s2','ebitda_m',[e0-6,e0-3,e0,e0+3,e0+6],'g1',[gg0-2,gg0-1,gg0,gg0+1,gg0+2],p);
+  buildMatrix('s3','capex',[c0-4,c0-2,c0,c0+2,c0+4],'wacc',[w0-1.5,w0-.75,w0,w0+.75,w0+1.5],p);
+}
+
+// ─── SCÉNARIOS ────────────────────────────────────────────────
+function renderScen(p){
+  const SCENS=[
+    {lbl:'Optimiste',cl:'green', g1:4,g2:5,gterm:3,ebitda_m:53,capex:20,wacc:9.5,debt:17986,adj:-2500},
+    {lbl:'Base',     cl:'blue',  g1:2,g2:3.5,gterm:2.5,ebitda_m:51,capex:22,wacc:10,debt:17986,adj:-2500},
+    {lbl:'Pessimiste',cl:'amber',g1:0,g2:1.5,gterm:1.5,ebitda_m:49,capex:24,wacc:11.5,debt:17986,adj:-2500}
+  ];
+  const R=SCENS.map(s=>{const pp={...p,g1:s.g1/100,g2:s.g2/100,gterm:s.gterm/100,ebitda_m:s.ebitda_m/100,capex:s.capex/100,wacc:s.wacc/100,debt:s.debt,adj:s.adj};return calcDCF(pp);});
+  const COLS=['#22c55e','#3b82f6','#f59e0b'];
+
+  document.getElementById('scen-tiles').innerHTML=SCENS.map((s,i)=>{
+    const r=R[i];if(!r)return '';
+    return `<div class="tile ${s.cl}"><div class="t-lbl">${s.lbl}</div><div class="t-val">${fmtPS(r.ps)}</div><div class="t-sub">${fmtPct(r.updown)} vs cours · EV ${fmtMds(r.ev)}</div></div>`;
+  }).join('');
+
+  const vals=R.map(r=>r?+r.ps.toFixed(2):null);
+  mk('ch-scen',{type:'bar',
+    data:{labels:['Optimiste','Base','Pessimiste','Cours actuel 95,50 MAD'],
+      datasets:[
+        {data:[vals[0],vals[1],vals[2],null],backgroundColor:COLS,borderRadius:4},
+        {data:[null,null,null,COURS],backgroundColor:'#555c78',borderRadius:4}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{min:Math.floor(Math.min(...vals.filter(Boolean),COURS)*0.75),ticks:{callback:v=>v.toFixed(0)+' MAD'},grid:{color:'#2a2f45'}},x:{grid:{display:false}}}}},'scen');
+
+  const rows=[
+    ['Croissance phase 1',SCENS.map(s=>s.g1+'%')],
+    ['Croissance phase 2',SCENS.map(s=>s.g2+'%')],
+    ['Marge EBITDA',SCENS.map(s=>s.ebitda_m+'%')],
+    ['CAPEX % CA',SCENS.map(s=>s.capex+'%')],
+    ['WACC',SCENS.map(s=>s.wacc+'%')],
+    ['Croissance terminale g',SCENS.map(s=>s.gterm+'%')],
+    ['EV',R.map(r=>r?fmtMds(r.ev):'—')],
+    ['Valeur / action',R.map(r=>r?fmtPS(r.ps):'—')],
+    ['Prime / Décote vs 95,50 MAD',R.map(r=>r?fmtPct(r.updown):'—')]
+  ];
+  let th='<tr><th style="text-align:left">Paramètre</th>'+SCENS.map(s=>`<th>${s.lbl}</th>`).join('')+'</tr>';
+  let td=rows.map((r,ri)=>`<tr${ri>=6?' class="tr-total"':''}><td>${r[0]}</td>${r[1].map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
+  document.getElementById('scen-tbl').innerHTML=th+td;
+}
+
+// ─── COMPUTE ──────────────────────────────────────────────────
+function compute(){
+  const p=getP();
+  const res=calcDCF(p);
+  const active=document.querySelector('.panel.active')?.id||'';
+  const ww=document.getElementById('wacc-warning');
+  if(ww) ww.style.display=(!res&&active!=='panel-hyp')||p.gterm>=p.wacc?'block':'none';
+  if(active==='panel-hist') renderHist();
+  if(active==='panel-val'){
+    if(res) renderVal(res,p);
+    else{
+      document.getElementById('kpi-row').innerHTML='<div class="alert danger" style="grid-column:span 4">g ≥ WACC : valeur terminale infinie. Réduisez g ou augmentez le WACC.</div>';
+      document.getElementById('signal-bar').innerHTML='';
+    }
+  }
+  if(active==='panel-sens'&&res) renderSens(p);
+  if(active==='panel-scen') renderScen(p);
+}
+
+setTimeout(()=>{ renderHist(); compute(); },200);
+</script>
